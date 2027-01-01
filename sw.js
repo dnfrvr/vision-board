@@ -1,5 +1,5 @@
 // Changer VERSION à chaque mise à jour des fichiers
-const VERSION = 'vision-board-1';
+const VERSION = 'vision-board-2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

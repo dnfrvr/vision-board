@@ -100,7 +100,7 @@ textarea{width:100%;font:400 22px/1.25 "Young Serif",Georgia,serif;color:var(--i
 <dialog id="dOut" aria-labelledby="tO"><h2 id="tO">Ton vision board est prêt</h2><img id="out" alt="Vision board final"><p id="outMsg"></p><div class="line"><button id="oNo">Fermer</button><button id="oDl" class="hot" hidden>Enregistrer</button></div></dialog>
 <script>
 {
-const $=i=>document.getElementById(i),W=1080,MAX=24,MIN=120;
+const $=i=>document.getElementById(i),W=1080,MAX=60;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),photos=new Map();
 // L'arbre : une case {c}, ou une coupe {d:'h'|'v', r:part de a, a, b}
 let S={tree:null,h:1920,gap:16,pad:0,rad:36,bg:'#ffffff',fix:false},hist=[],sel=-1,swap=false,busy=false,dl=null,outBlob,outUrl,at=-1;
@@ -120,19 +120,22 @@ function layout(t=S.tree){ // -> [{n,x,y,w,h,p:[[coupe,côté]…]}]
     else{const a=(h-g)*n.r;go(n.a,x,y,w,a,[...p,[n,'a']]);go(n.b,x,y+a+g,w,h-g-a,[...p,[n,'b']])}
   })(t,g,pad()+g,W-2*g,S.h-2*pad()-2*g,[]);
   return out}
+// Plus il y a de cases, plus elles ont le droit d'être petites
+const side=n=>Math.sqrt(W*(S.h-2*pad())/n);
 const small=t=>Math.min(...layout(t).map(l=>Math.min(l.w,l.h)));
 const ratio=c=>{const i=c&&photos.get(c.id)?.img;return i?i.naturalWidth/i.naturalHeight:c?.t?1.3:0};
 
 // Essaie plein de découpages et garde celui qui rogne le moins et varie le plus les tailles
 function make(cs){
+  const N=cs.length,jit=N>24?.16:.36,least=Math.min(170,side(N)*.6);
   const gen=(n,w,h)=>{if(n===1)return{c:null};
-    const d=w/h>.75+Math.random()*.5?'h':'v',na=clamp(Math.round(n*(.2+.6*Math.random())),1,n-1),r=clamp(na/n+(Math.random()-.5)*.36,.22,.78);
+    const d=w/h>.75+Math.random()*.5?'h':'v',na=clamp(Math.round(n*(.2+.6*Math.random())),1,n-1),r=clamp(na/n+(Math.random()-.5)*jit,.22,.78);
     return d==='h'?{d,r,a:gen(na,w*r,h),b:gen(n-na,w*(1-r),h)}:{d,r,a:gen(na,w,h*r),b:gen(n-na,w,h*(1-r))}};
   const byR=[...cs].sort((a,b)=>(ratio(a)||1)-(ratio(b)||1));let best=null,bs=1e9;
   for(let k=0;k<400;k++){
     const t=gen(cs.length,W,S.h-2*pad()),L=layout(t).sort((a,b)=>a.w/a.h-b.w/b.h),A=L.map(l=>l.w*l.h),m=A.reduce((a,b)=>a+b)/A.length;
     let s=-.7*Math.min(.8,Math.sqrt(A.reduce((q,a)=>q+(a-m)**2,0)/A.length)/m);
-    L.forEach((l,i)=>{const q=l.w/l.h;s+=Math.abs(Math.log(q/(ratio(byR[i])||1)))/L.length*1.6;if(q>2.2||q<.42)s+=.5;if(Math.min(l.w,l.h)<170)s+=3});
+    L.forEach((l,i)=>{const q=l.w/l.h;s+=Math.abs(Math.log(q/(ratio(byR[i])||1)))/L.length*1.6;if(q>2.2||q<.42)s+=.5;if(Math.min(l.w,l.h)<least)s+=N>24?.6:3});
     if(s<bs){bs=s;best=t;L.forEach((l,i)=>l.n.c=byR[i])}}
   return best}
 const count=()=>layout().length,cellsOf=()=>layout().map(l=>l.n.c);
@@ -142,7 +145,7 @@ function grow(c){ // coupe la plus grande case en deux
 function drop(i){const l=layout()[i],q=l.p.at(-1);if(!q){l.n.c=null;return}
   const[n,s]=q,o=s==='a'?n.b:n.a;for(const k of Object.keys(n))delete n[k];Object.assign(n,o)}
 // Va le plus loin possible vers la valeur demandée sans écraser une case
-function push(list,to){const from=list.map(n=>n.r),lim=Math.min(MIN,small()-.01);let lo=0,hi=1;
+function push(list,to){const from=list.map(n=>n.r),lim=Math.min(120,side(count())*.45,small()-.01);let lo=0,hi=1;
   const set=f=>list.forEach((n,i)=>n.r=from[i]+(to[i]-from[i])*f);
   set(1);if(small()>=lim)return true;
   for(let k=0;k<14;k++){const m=(lo+hi)/2;set(m);small()>=lim?lo=m:hi=m}set(lo);return lo>.02}
@@ -231,8 +234,8 @@ function tap(i){
 
 const loadImg=b=>new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(b);im.onload=()=>ok(im);im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('image'))};im.src=u});
 let seq=0;
-async function take(file){ // réduit l'image pour ménager la mémoire du téléphone
-  const src=await loadImg(file),w=src.naturalWidth,h=src.naturalHeight,k=Math.min(1,1200/Math.min(w,h),2600/Math.max(w,h));
+async function take(file,n=count()){ // réduit l'image pour ménager la mémoire du téléphone
+  const src=await loadImg(file),w=src.naturalWidth,h=src.naturalHeight,q=n>40?600:n>24?800:1200,k=Math.min(1,q/Math.min(w,h),q*2.2/Math.max(w,h));
   const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
   const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(src,0,0,c.width,c.height);URL.revokeObjectURL(src.src);
   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));c.width=c.height=0;
@@ -242,8 +245,8 @@ async function addAll(files){
   if(!files.length||busy)return;
   const had=cellsOf(),fresh=!had.some(Boolean)&&!S.fix,room=fresh?MAX:MAX-had.filter(Boolean).length;
   if(room<1){say(`Maximum ${MAX} cases.`);return}
-  busy=true;draw();const list=files.slice(0,room),got=[];let bad=0;
-  for(const f of list){say(`Chargement ${got.length+bad+1}/${list.length}…`);try{got.push(await take(f))}catch(e){bad++}}
+  busy=true;draw();const list=files.slice(0,room),got=[],total=had.filter(Boolean).length+list.length;let bad=0;
+  for(const f of list){say(`Chargement ${got.length+bad+1}/${list.length}…`);try{got.push(await take(f,total))}catch(e){bad++}}
   busy=false;
   if(got.length){mark();if(fresh)S.tree=make(got);
     else{const L=layout(),e=L.map((l,i)=>[i,l.n]).filter(([,n])=>!n.c).sort((a,b)=>(b[0]===at)-(a[0]===at));for(const c of got){const n=e.shift();n?n[1].c=c:grow(c)}}}
