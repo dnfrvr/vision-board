@@ -43,13 +43,18 @@ h1{font-size:22px;line-height:1.05;margin:0;flex:1}
 #grips i::after{content:"";background:#fff;border:2px solid var(--hot);border-radius:9px;box-shadow:0 1px 5px #0006}
 #grips .l,#grips .r{cursor:ew-resize}#grips .t,#grips .b{cursor:ns-resize}
 #grips .l::after,#grips .r::after{width:13px;height:32px}#grips .t::after,#grips .b::after{width:32px;height:13px}
+#grab{position:absolute;inset:0;z-index:5;touch-action:none}
+#stk button{position:absolute;min-height:0;padding:0;border-radius:4px;background:none;z-index:6;touch-action:none;cursor:move;-webkit-touch-callout:none}
+#stk .sel{outline:2px dashed var(--hot);outline-offset:3px}
+#sh{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;z-index:7;touch-action:none;cursor:nwse-resize;display:grid;place-items:center}
+#sh::after{content:"";width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--hot);box-shadow:0 1px 5px #0006}
 #zones i{position:absolute;inset-inline:0;background:#e8371f66;pointer-events:none;z-index:3;color:#fff;font-size:13px;font-weight:700;font-style:normal;display:grid;place-items:center;text-shadow:0 1px 3px #000}
 #off{margin:0;padding:7px 12px 0;text-align:center;font-size:14px;font-weight:700}
 #msg{margin:0;padding:7px 12px 0;text-align:center;color:var(--mute);font-size:14px;line-height:1.3}
 </style>
-<header><h1>Vision board bento</h1><button id="undo" disabled>Annuler</button></header>
+<header><h1>Vision board</h1><button id="undo" disabled>Annuler</button><button id="save" class="hot">Exporter</button></header>
 <main>
-<div id="stage"><canvas id="cv" aria-hidden="true"></canvas><div id="cells"></div><div id="grips"></div>
+<div id="stage"><canvas id="cv" aria-hidden="true"></canvas><div id="cells"></div><div id="grips"></div><div id="grab" hidden></div><div id="stk"></div><i id="sh" hidden></i>
 <div id="zones" hidden><i style="top:0;height:13%">Masqué par Instagram</i><i style="bottom:0;height:17.7%">Masqué par Instagram</i></div></div>
 <style>
 #set{display:grid;gap:6px;padding-block:18px 24px}
@@ -89,21 +94,32 @@ textarea{width:100%;font:400 22px/1.25 "Young Serif",Georgia,serif;color:var(--i
 <footer>
 <p id="off" hidden></p>
 <p id="msg" role="status">Ajoute tes images, la grille s’adapte.</p>
-<div id="barA"><div class="line"><button id="add">Images</button><button id="txt">Texte</button><button id="mix">Disposition</button><button id="save" class="hot">Exporter</button></div></div>
+<div id="barA"><div class="line"><button id="add">Images</button><button id="txt">Texte</button><button id="stick">Sticker</button><button id="mix">Disposition</button></div></div>
 <div id="barB" hidden>
 <div class="line"><span>Taille</span><button class="sq" id="sm" aria-label="Plus petite">−</button><button class="sq" id="bi" aria-label="Plus grande">+</button><label for="zoom" id="zl">Zoom</label><input id="zoom" type="range" min="1" max="4" step=".01"></div>
 <div class="line"><button id="bSwap">Échanger</button><button id="bRep">Remplacer</button><button id="bDel">Retirer</button><button id="bOk" class="hot" style="min-width:52px">OK</button></div></div>
+<div id="barC" hidden><div class="line"><button id="kO" class="seg">Contour blanc</button><button id="kF">Retourner</button><button id="kD">Dupliquer</button></div>
+<div class="line"><button id="kU">Mettre devant</button><button id="kX">Retirer</button><button id="kK" class="hot" style="min-width:52px">OK</button></div></div>
 </footer>
 <input class="file" id="many" type="file" accept="image/*" multiple tabindex="-1" aria-label="Images">
 <input class="file" id="one" type="file" accept="image/*" tabindex="-1" aria-label="Image de remplacement">
 <dialog id="dT" aria-labelledby="tT"><h2 id="tT">Case de texte</h2><textarea id="tx" rows="3" maxlength="120" aria-label="Texte" placeholder="Un mot, un objectif…"></textarea><div class="sw" id="tsw"></div><div class="line" style="margin-top:16px"><button id="tNo">Annuler</button><button id="tOk" class="hot">Valider</button></div></dialog>
+<input class="file" id="sfile" type="file" accept="image/*" tabindex="-1" aria-label="Image du sticker">
+<style>
+#sc{display:block;max-width:100%;max-height:46dvh;margin:auto;touch-action:none;cursor:crosshair;border-radius:8px;background:repeating-conic-gradient(#bbb 0 25%,#eee 0 50%) 0 0/20px 20px}
+#sc.wait{opacity:.5}#dS .line{margin-top:8px}
+</style>
+<dialog id="dS" aria-labelledby="tS"><h2 id="tS">Nouveau sticker</h2><canvas id="sc"></canvas><p id="sMsg" role="status"></p>
+<div class="line"><button id="eDel" class="seg">Effacer</button><button id="eAdd" class="seg">Remettre</button><button id="eAll">Tout garder</button></div>
+<div class="line"><label for="eSz" style="margin:0">Pinceau</label><input id="eSz" type="range" min="6" max="90" value="30"></div>
+<div class="line"><button id="eNo">Annuler</button><button id="eOk" class="hot">Poser</button></div></dialog>
 <dialog id="dOut" aria-labelledby="tO"><h2 id="tO">Ton vision board est prêt</h2><img id="out" alt="Vision board final"><p id="outMsg"></p><div class="line"><button id="oNo">Fermer</button><button id="oDl" class="hot" hidden>Enregistrer</button></div></dialog>
 <script>
 {
 const $=i=>document.getElementById(i),W=1080,MAX=60;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),photos=new Map();
 // L'arbre : une case {c}, ou une coupe {d:'h'|'v', r:part de a, a, b}
-let S={tree:null,h:1920,gap:16,pad:0,rad:36,bg:'#ffffff',fix:false},hist=[],sel=-1,swap=false,busy=false,dl=null,outBlob,outUrl,at=-1;
+let S={tree:null,h:1920,gap:16,pad:0,rad:36,bg:'#ffffff',fix:false,st:[]},hist=[],sel=-1,swap=false,busy=false,sk=-1,dl=null,outBlob,outUrl,at=-1;
 const say=t=>$('msg').textContent=t;
 
 let dbp=null;
@@ -165,7 +181,8 @@ function paint(L=layout()){
   const x=v.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle=S.bg;x.fillRect(0,0,W,S.h);
   for(const{n:{c},x:a,y:b,w,h}of L){if(!c)continue;x.save();const r=Math.min(S.rad,w/2,h/2);
     x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();x.clip();
-    c.t?write(x,c,a,b,w,h):put(x,c,a,b,w,h);x.restore()}}
+    c.t?write(x,c,a,b,w,h):put(x,c,a,b,w,h);x.restore()}
+  for(const k of S.st)stamp(x,k)}
 
 const EDGE={l:['h','b'],r:['h','a'],t:['v','b'],b:['v','a']};
 const edge=(l,e)=>[...l.p].reverse().find(([n,s])=>n.d===EDGE[e][0]&&s===EDGE[e][1])?.[0];
@@ -197,8 +214,8 @@ function draw(){
     grips[e].style.left=x/W*100+'%';grips[e].style.top=y/H*100+'%'}
   const full=L.filter(l=>l.n.c).length;
   $('num').textContent=L.length;$('less').disabled=L.length<2||busy;$('more').disabled=L.length>=MAX||busy;
-  $('undo').disabled=!hist.length||busy;$('save').disabled=!full||busy;$('mix').disabled=L.length<2||busy;$('clear').disabled=!full||busy;
-  $('barA').hidden=!!s;$('barB').hidden=!s;
+  $('undo').disabled=!hist.length||busy;$('save').disabled=!(full||S.st.length)||busy;$('mix').disabled=L.length<2||busy;$('clear').disabled=!(full||S.st.length)||busy;
+  $('barA').hidden=!!s||sk>=0;$('barC').hidden=sk<0;drawStk();$('barB').hidden=!s;
   if(s){const c=s.n.c,im=c&&!c.t;$('zoom').hidden=$('zl').hidden=!im;if(im)$('zoom').value=c.z;$('bRep').textContent=c?.t?'Modifier':c?'Remplacer':'Image';$('sm').disabled=$('bi').disabled=L.length<2;$('bSwap').setAttribute('aria-pressed',swap);$('bSwap').className='seg'}
   for(const q of['gap','pad','rad']){$(q).value=S[q];$(q+'O').textContent=S[q]}
   $('padR').hidden=$('zone').hidden=H!==1920;if(H!==1920)$('zones').hidden=true;$('zone').setAttribute('aria-pressed',!$('zones').hidden);
@@ -207,7 +224,7 @@ function draw(){
 }
 const mark=()=>{hist.push(JSON.stringify(S));if(hist.length>50)hist.shift()};
 const done=()=>{draw();store()};
-const off=()=>{sel=-1;swap=false};
+const off=()=>{sel=-1;swap=false;sk=-1};
 const rest=()=>{const n=cellsOf().filter(c=>!c).length;return n?`Encore ${n} case${n>1?'s':''} vide${n>1?'s':''}.`:'Touche une image pour changer sa taille.'};
 
 // Cases : toucher = choisir ; glisser dans la case choisie = recadrer ; pincer = zoomer
@@ -260,7 +277,7 @@ $('undo').onclick=()=>{S=JSON.parse(hist.pop());off();say(rest());done()};
 $('mix').onclick=()=>{mark();S.tree=make(cellsOf());say('Touche encore pour une autre disposition.');done()};
 $('more').onclick=()=>{mark();S.fix=true;grow(null);off();say(rest());done()};
 $('less').onclick=()=>{mark();S.fix=true;const c=cellsOf();let i=c.lastIndexOf(null);const full=i<0;if(full)i=c.length-1;drop(i);off();say(full?'Dernière image retirée. « Annuler » la remet.':rest());done()};
-$('clear').onclick=()=>{mark();layout().forEach(l=>l.n.c=null);off();say('Images retirées. « Annuler » les remet.');done()};
+$('clear').onclick=()=>{mark();layout().forEach(l=>l.n.c=null);S.st=[];off();say('Tout est retiré. « Annuler » remet tout.');done()};
 $('bOk').onclick=()=>{off();say(rest());draw()};
 $('bSwap').onclick=()=>{swap=!swap;say(swap?'Touche la case avec laquelle échanger.':'Tire un bord pour changer la taille.');draw()};
 $('bRep').onclick=()=>{const c=layout()[sel].n.c;c?.t?openT(c):$('one').click()};
@@ -288,6 +305,112 @@ $('tOk').onclick=()=>{const t=$('tx').value.trim();if(!t){$('tx').focus();return
   if(edit){edit.t=t;edit.bg=tc}else{S.fix=true;const c={t,bg:tc},L=layout(),e=L.filter(l=>!l.n.c).sort((a,b)=>a.w*a.h-b.w*b.h)[0];e?e.n.c=c:grow(c);off()}
   $('dT').close();say(rest());done()};
 
+// Stickers : {id, x,y (centre, en part du board), s (largeur, en part du board), a (angle), o (contour), f (miroir)}
+const outl=new Map();
+function outlined(id){ // silhouette blanche autour du sticker, calculée une fois
+  if(outl.has(id))return outl.get(id);
+  const im=photos.get(id).img,w=im.naturalWidth,h=im.naturalHeight,t=Math.round(Math.max(w,h)*.022)+2,c=document.createElement('canvas');
+  c.width=w+2*t;c.height=h+2*t;const x=c.getContext('2d');
+  for(let i=0;i<28;i++)x.drawImage(im,t+Math.cos(i/28*2*Math.PI)*t,t+Math.sin(i/28*2*Math.PI)*t);
+  x.globalCompositeOperation='source-in';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='source-over';x.drawImage(im,t,t);
+  const o={c,k:c.width/w};outl.set(id,o);return o}
+const ksize=k=>{const i=photos.get(k.id)?.img;return i?[k.s*W,k.s*W*i.naturalHeight/i.naturalWidth]:[0,0]};
+function stamp(x,k){const im=photos.get(k.id)?.img;if(!im)return;const[w]=ksize(k);x.save();x.translate(k.x*W,k.y*S.h);x.rotate(k.a);if(k.f)x.scale(-1,1);
+  const o=k.o&&outlined(k.id),q=o?o.c:im,ww=o?w*o.k:w,hh=ww*(o?q.height/q.width:im.naturalHeight/im.naturalWidth);
+  if(o){x.shadowColor='#0005';x.shadowBlur=14;x.shadowOffsetY=5}x.drawImage(q,-ww/2,-hh/2,ww,hh);x.restore()}
+function drawStk(){
+  const box=$('stk');while(box.children.length>S.st.length)box.lastChild.remove();
+  while(box.children.length<S.st.length){const b=document.createElement('button'),i=box.children.length;b.onclick=e=>{if(!e.detail)pick(i)};box.append(b)}
+  S.st.forEach((k,i)=>{const b=box.children[i],[w,h]=ksize(k);b.style.cssText=`left:${(k.x-w/W/2)*100}%;top:${(k.y-h/S.h/2)*100}%;width:${w/W*100}%;height:${h/S.h*100}%;transform:rotate(${k.a}rad)`;
+    b.className=i===sk?'sel':'';b.setAttribute('aria-label','Sticker '+(i+1));b.setAttribute('aria-pressed',i===sk)});
+  const k=S.st[sk];$('grab').hidden=$('sh').hidden=!k;if(!k)return;
+  const[w,h]=ksize(k),c=Math.cos(k.a),n=Math.sin(k.a);
+  $('sh').style.left=clamp(k.x+(w/2*c-h/2*n)/W,.02,.98)*100+'%';$('sh').style.top=clamp(k.y+(w/2*n+h/2*c)/S.h,.02,.98)*100+'%';
+  $('kO').setAttribute('aria-pressed',!!k.o)}
+function pick(i){sel=-1;swap=false;sk=i;say('Glisse pour placer, pince pour la taille et l’angle.');draw()}
+{ // un doigt déplace, deux doigts agrandissent et tournent (n'importe où sur le board)
+  const P=new Map(),z=$('stage');let moved=false,onK=false;
+  z.addEventListener('pointerdown',e=>{if(busy)return;const i=[...$('stk').children].indexOf(e.target);
+    if(i<0&&e.target!==$('grab'))return;
+    if(!P.size){moved=false;onK=i>=0;if(onK&&i!==sk)pick(i)}
+    if(e.pointerType==='mouse')e.target.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY])});
+  z.addEventListener('pointermove',e=>{const p=P.get(e.pointerId),k=S.st[sk];if(!p||!k)return;
+    if(!moved){if(Math.hypot(e.clientX-p[0],e.clientY-p[1])<4)return;moved=true;mark()}
+    const v=()=>{const a=[...P.values()],b=a[1];return b?[(a[0][0]+b[0])/2,(a[0][1]+b[1])/2,Math.hypot(a[0][0]-b[0],a[0][1]-b[1]),Math.atan2(b[1]-a[0][1],b[0]-a[0][0])]:[a[0][0],a[0][1],1,0]};
+    const o=v();P.set(e.pointerId,[e.clientX,e.clientY]);const n=v();
+    k.x=clamp(k.x+(n[0]-o[0])/z.clientWidth,0,1);k.y=clamp(k.y+(n[1]-o[1])/z.clientHeight,0,1);k.s=clamp(k.s*n[2]/(o[2]||1),.05,1.6);k.a+=n[3]-o[3];soon()});
+  const up=e=>{if(!P.delete(e.pointerId)||P.size)return;if(moved)store();else if(!onK&&e.type==='pointerup'){off();say(rest());draw()}};
+  z.addEventListener('pointerup',up);z.addEventListener('pointercancel',up);
+  let H=null;const h=$('sh'),rel=e=>{const b=z.getBoundingClientRect(),k=S.st[sk],x=e.clientX-b.left-k.x*b.width,y=e.clientY-b.top-k.y*b.height;return[Math.hypot(x,y),Math.atan2(y,x)]};
+  h.onpointerdown=e=>{e.preventDefault();h.setPointerCapture(e.pointerId);const k=S.st[sk];H={r:rel(e),s:k.s,a:k.a,m:false}};
+  h.onpointermove=e=>{if(!H)return;if(!H.m){mark();H.m=true}const n=rel(e),k=S.st[sk];k.s=clamp(H.s*n[0]/(H.r[0]||1),.05,1.6);k.a=H.a+n[1]-H.r[1];soon()};
+  h.onpointerup=h.onpointercancel=()=>{if(H?.m)store();H=null};
+}
+$('kK').onclick=()=>{off();say(rest());draw()};
+$('kO').onclick=()=>{mark();S.st[sk].o=!S.st[sk].o;done()};
+$('kF').onclick=()=>{mark();S.st[sk].f=!S.st[sk].f;done()};
+$('kX').onclick=()=>{mark();S.st.splice(sk,1);off();say('Sticker retiré.');done()};
+$('kU').onclick=()=>{mark();S.st.push(...S.st.splice(sk,1));sk=S.st.length-1;done()};
+$('kD').onclick=()=>{if(S.st.length>=40){say('Maximum 40 stickers.');return}mark();const k=S.st[sk];S.st.push({...k,x:clamp(k.x+.06,0,1),y:clamp(k.y+.04,0,1)});sk=S.st.length-1;done()};
+
+// Outils de détourage : téléchargés une fois, puis gardés hors ligne
+const TOOLS=[['silueta.onnx',44173029],['ort-wasm-simd-threaded.wasm',14848852],['ort-wasm-simd-threaded.mjs',24738],['ort.wasm.min.mjs',53725],['worker.mjs',1900]];
+let toolJob=null;
+const tools=()=>toolJob||=(async()=>{
+  const c=await caches.open('vb-detourage-1'),all=TOOLS.reduce((a,t)=>a+t[1],0);let got=0,asked=false;
+  for(const[f,size]of TOOLS){const u=new URL('detourage/'+f,location.href).href;
+    if(!await c.match(u)){asked=true;const r=await fetch(u);if(!r.ok)throw new Error(f);const parts=[],rd=r.body.getReader();let n=0;
+      for(;;){const{done:d,value}=await rd.read();if(d)break;parts.push(value);n+=value.length;note(`Téléchargement du détourage : ${Math.min(99,Math.round((got+n)/all*100))} %`)}
+      await c.put(u,new Response(new Blob(parts),{headers:{'Content-Type':r.headers.get('Content-Type')||'application/octet-stream'}}))}
+    got+=size}
+  if(asked)note('Détourage prêt, même hors ligne',6000)})().catch(e=>{toolJob=null;note('');throw e});
+let nt;const note=(t,ms)=>{const o=$('off');clearTimeout(nt);o.textContent=t;o.hidden=!t;if($('dS').open&&t)$('sMsg').textContent=t;if(ms)nt=setTimeout(()=>o.hidden=true,ms)};
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)addEventListener('load',()=>setTimeout(()=>tools().catch(()=>{}),1500));
+let wk=null,wt,job=0;
+function cut(px){return new Promise((ok,no)=>{clearTimeout(wt);
+  wk||=new Worker(new URL('detourage/worker.mjs',location.href),{type:'module'});const id=++job,w=wk;
+  const end=()=>{w.removeEventListener('message',m);wt=setTimeout(()=>{w.terminate();if(wk===w)wk=null},45000)};
+  const m=e=>{if(e.data.id!==id)return;end();e.data.error?no(new Error(e.data.error)):ok(e.data.mask)};
+  w.addEventListener('message',m);w.onerror=()=>{end();w.terminate();wk=null;no(new Error('worker'))};w.postMessage({id,px})})}
+
+// Fenêtre de préparation du sticker
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+let E=null,erase=true;
+const sdraw=()=>{const c=$('sc'),x=c.getContext('2d');x.globalCompositeOperation='source-over';x.clearRect(0,0,c.width,c.height);x.drawImage(E.src,0,0);x.globalCompositeOperation='destination-in';x.drawImage(E.mask,0,0)};
+const whole=()=>{const x=E.mask.getContext('2d');x.globalCompositeOperation='source-over';x.fillStyle='#000';x.fillRect(0,0,E.mask.width,E.mask.height)};
+const applyAuto=()=>{const x=E.mask.getContext('2d');x.globalCompositeOperation='copy';x.imageSmoothingQuality='high';x.drawImage(E.auto,0,0,E.mask.width,E.mask.height);x.globalCompositeOperation='source-over'};
+const tog=()=>{$('eDel').setAttribute('aria-pressed',erase);$('eAdd').setAttribute('aria-pressed',!erase);$('eAll').textContent=E?.all&&E.auto?'Détourer':'Tout garder'};
+$('stick').onclick=()=>{if(busy)return;if(S.st.length>=40){say('Maximum 40 stickers.');return}$('sfile').click()};
+$('sfile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;let im;
+  try{im=await loadImg(f)}catch(x){say('Image illisible, essaie en JPG ou PNG.');return}
+  const k=Math.min(1,1000/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*k)),h=Math.max(1,Math.round(im.naturalHeight*k));
+  const me=E={src:mk(w,h),mask:mk(w,h),auto:null,all:true,ready:false};const sx=me.src.getContext('2d',{willReadFrequently:true});sx.imageSmoothingQuality='high';sx.drawImage(im,0,0,w,h);URL.revokeObjectURL(im.src);
+  const c=$('sc');c.width=w;c.height=h;erase=true;whole();sdraw();tog();$('eOk').disabled=$('eAll').disabled=true;c.className='wait';$('dS').showModal();
+  const fin=t=>{if(E!==me)return;me.ready=true;c.className='';$('eOk').disabled=false;$('eAll').disabled=!me.auto;sdraw();tog();$('sMsg').textContent=t};
+  const px=sx.getImageData(0,0,w,h).data;let clear=0;for(let i=3;i<px.length;i+=4)if(px[i]<128)clear++;
+  if(clear>w*h*.02){fin('Le fond est déjà transparent.');return}
+  $('sMsg').textContent='Je prépare le détourage…';
+  try{await tools()}catch(x){fin('Détourage pas encore téléchargé, il faut du réseau la première fois. Tu peux effacer le fond au pinceau.');return}
+  if(E!==me)return;$('sMsg').textContent='J’enlève le fond…';
+  try{const t=mk(320,320),tx=t.getContext('2d');tx.imageSmoothingQuality='high';tx.drawImage(me.src,0,0,320,320);
+    const m=await cut(tx.getImageData(0,0,320,320).data);if(E!==me)return;const d=tx.createImageData(320,320);for(let i=0;i<m.length;i++)d.data[i*4+3]=m[i];tx.putImageData(d,0,0);
+    me.auto=t;me.all=false;applyAuto();fin('Il manque un bout ou il en reste ? Corrige au doigt.')}
+  catch(x){fin('Le détourage n’a pas marché. Tu peux effacer le fond au pinceau.')}};
+$('eDel').onclick=()=>{erase=true;tog()};$('eAdd').onclick=()=>{erase=false;tog()};
+$('eAll').onclick=()=>{E.all=!E.all;E.all?whole():applyAuto();sdraw();tog()};
+{const c=$('sc');let L=null;const at2=e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)*c.width/b.width,(e.clientY-b.top)*c.height/b.height,c.width/b.width]};
+  const go=e=>{const p=at2(e),x=E.mask.getContext('2d');x.globalCompositeOperation=erase?'destination-out':'source-over';x.lineCap='round';x.strokeStyle='#000';x.lineWidth=$('eSz').value*p[2];x.beginPath();x.moveTo(L[0],L[1]);x.lineTo(p[0]+.01,p[1]);x.stroke();x.globalCompositeOperation='source-over';L=p;sdraw()};
+  c.onpointerdown=e=>{if(!E?.ready||L)return;try{c.setPointerCapture(e.pointerId)}catch(x){}L=at2(e);go(e)};c.onpointermove=e=>{if(L)go(e)};c.onpointerup=c.onpointercancel=()=>L=null}
+$('eNo').onclick=()=>$('dS').close();$('dS').onclose=()=>E=null;
+$('eOk').onclick=async()=>{
+  const c=$('sc'),w=c.width,h=c.height;sdraw();const d=c.getContext('2d').getImageData(0,0,w,h).data;let a=w,b=h,p=-1,q=-1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>24){if(x<a)a=x;if(x>p)p=x;if(y<b)b=y;if(y>q)q=y}
+  if(p<0){$('sMsg').textContent='Il ne reste rien : touche « Tout garder » ou « Remettre ».';return}
+  $('eOk').disabled=true;const t=mk(p-a+1,q-b+1);t.getContext('2d').drawImage(c,-a,-b);
+  const blob=await new Promise(r=>t.toBlob(r,'image/png')),img=await loadImg(blob),id='s'+Date.now()+'_'+seq++;photos.set(id,{blob,img});kv('readwrite',s=>s.put(blob,id));
+  mark();S.st.push({id,x:.5,y:.5,s:Math.min(.42,.42*t.width/t.height),a:0,o:true,f:false});$('dS').close();store();pick(S.st.length-1)};
+
 // Export
 $('save').onclick=()=>{paint();$('cv').toBlob(b=>{if(!b){say('Export impossible, réessaie.');return}
   outBlob=b;if(outUrl)URL.revokeObjectURL(outUrl);$('out').src=outUrl=URL.createObjectURL(b);const n=cellsOf().filter(c=>!c).length;
@@ -301,20 +424,21 @@ addEventListener('resize',soon);
 document.fonts?.load('400 40px "Young Serif"').then(soon).catch(()=>{});
 (async()=>{ // reprend le travail précédent
   const raw=await kv('readonly',s=>s.get('state'));if(!raw||hist.length||busy)return;busy=true;
-  try{const old=JSON.parse(raw),L=layout(old.tree),ids=[...new Set(L.map(l=>l.n.c?.id).filter(Boolean))];
+  try{const old=JSON.parse(raw),L=layout(old.tree),ids=[...new Set([...L.map(l=>l.n.c?.id),...(old.st||=[]).map(k=>k.id)].filter(Boolean))];
     for(const id of ids){const b=await kv('readonly',s=>s.get(id));if(b)try{photos.set(id,{blob:b,img:await loadImg(b)})}catch(e){}}
-    L.forEach(({n})=>{if(n.c&&!n.c.t&&!photos.has(n.c.id))n.c=null});S=old;
+    L.forEach(({n})=>{if(n.c&&!n.c.t&&!photos.has(n.c.id))n.c=null});old.st=old.st.filter(k=>photos.has(k.id));S=old;
     for(const k of await kv('readonly',s=>s.getAllKeys())||[])if(k!=='state'&&!ids.includes(k))kv('readwrite',s=>s.delete(k));
     if(ids.length)say(rest())}catch(e){}
   busy=false;draw()})();
 }
 </script>
 <script>
-// Hors ligne : tout est mis en cache à la première visite
+// Hors ligne : l'appli est mise en cache à la première visite
 if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
-  const o=document.getElementById('off'),first=!navigator.serviceWorker.controller;
+  const o=document.getElementById('off'),first=!navigator.serviceWorker.controller,tell=t=>{o.textContent=t;o.hidden=false};
   navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{
-    if(first){o.textContent='Prêt à fonctionner hors ligne';o.hidden=false;setTimeout(()=>o.hidden=true,6000)}}).catch(()=>{});
+    if(first&&o.hidden){tell('Appli prête hors ligne');setTimeout(()=>{if(o.textContent==='Appli prête hors ligne')o.hidden=true},6000)}}).catch(()=>{});
+  if(!first)navigator.serviceWorker.addEventListener('controllerchange',()=>tell('Mise à jour prête : ferme et rouvre l’appli'));
   navigator.storage?.persist?.().catch(()=>{});
 }
 </script>
