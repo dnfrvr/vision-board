@@ -1,8 +1,8 @@
 // Changer VERSION à chaque mise à jour des fichiers de l'appli
-const VERSION = 'vision-board-5';
+const VERSION = 'vision-board-6';
 // Outils de détourage (60 Mo) : gardés d'une version à l'autre, remplis par la page
 const TOOLS = 'vb-detourage-1';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'bricolage.woff2', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'polices/bricolage.woff2', 'polices/young.woff2', 'polices/caveat.woff2', 'polices/pacifico.woff2', 'polices/anton.woff2', 'polices/shrikhand.woff2', 'polices/instrument.woff2', 'polices/courier.woff2', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION)

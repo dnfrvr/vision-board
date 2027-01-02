@@ -15,6 +15,10 @@ Les outils de détourage (60 Mo, dossier `detourage/`) sont téléchargés une f
 
 Si ces fichiers changent, changer aussi le nom du cache `vb-detourage-1` dans `sw.js` et `index.html`.
 
+## Polices
+
+Dossier `polices/`, toutes sous licence SIL Open Font License : Bricolage Grotesque, Young Serif, Caveat, Pacifico, Anton, Shrikhand, Instrument Serif, Courier Prime.
+
 ## Modifier
 
 Site statique, sans étape de build. Après une modification, changer `VERSION` dans `sw.js` pour que les appareils reçoivent la mise à jour.
