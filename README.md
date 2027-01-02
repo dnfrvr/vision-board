@@ -1,6 +1,6 @@
 # Vision board bento
 
-Outil mobile pour composer un vision board en format bento (story, post 4:5 ou carré) et l'exporter en image.
+Outil mobile pour composer un vision board en format bento (story, posts, carré, 16:9, fond iPhone, Pinterest, A4) et l'exporter en image.
 Les photos restent sur l'appareil.
 
 L'outil fonctionne hors ligne après une première visite. Sur iPhone : ouvrir la page dans Safari, puis Partager > Sur l'écran d'accueil.
