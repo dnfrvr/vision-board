@@ -8,8 +8,8 @@
 <link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Vision board">
-<meta name="theme-color" content="#ffd0e8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#143d14" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fef9e3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <title>Vision board bento</title>
 <meta name="claude:search" content="Outil mobile pour composer un vision board en format bento pour Instagram : des images de tailles différentes qui s’emboîtent. On choisit le nombre d’images, on tire les bords d’une image et les autres s’adaptent, on ajoute des cases de texte, puis on exporte en story, post ou carré. Coins ronds, interface rose et verte. Aussi : collage photo, moodboard, mosaïque.">
 <style>
@@ -24,7 +24,7 @@
 </style>
 <style>
 /* Palette de Séoul Keupins : dragée #ffd0e8, rose #e99dae, framboise #d56989, tilleul #c2dd80, menthe #86d3a4, crème #fef9e3, verts #1d571d et #143d14 */
-:root{color-scheme:light dark;--bg:light-dark(#ffd0e8,#143d14);--ink:light-dark(#1d571d,#ffd0e8);--soft:light-dark(#fef9e3,#2f4a30);--mute:light-dark(#3b663a,#bfcfb4);--hot:#d56989}
+:root{color-scheme:light dark;--bg:light-dark(#fef9e3,#000000);--pop:light-dark(#fef9e3,#151c15);--ink:light-dark(#1d571d,#ffd0e8);--soft:light-dark(#ffd0e8,#263a27);--mute:light-dark(#3b663a,#bfcfb4);--hot:#d56989}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Brico,system-ui,sans-serif;overflow-x:clip}
@@ -44,7 +44,7 @@ body{min-height:100dvh;display:flex;flex-direction:column}main{flex:1;width:100%
 header,footer>div{width:100%;max-width:520px;margin-inline:auto;padding-inline:16px}
 header{display:flex;align-items:center;gap:8px;padding-block:calc(10px + env(safe-area-inset-top)) 10px}
 h1{font-size:25px;font-weight:600;letter-spacing:-.03em;line-height:1.05;margin:0;flex:1}
-#stage{position:relative;margin-inline:auto;box-shadow:0 8px 28px #143d1433;user-select:none;-webkit-user-select:none}
+#stage{position:relative;margin-inline:auto;box-shadow:0 0 0 1px light-dark(#1d571d22,#ffd0e833),0 8px 28px #143d1433;user-select:none;-webkit-user-select:none}
 #stage canvas{display:block;width:100%;height:100%}
 #cells button{position:absolute;min-height:0;padding:0;background:none;font-size:24px;color:#888;-webkit-touch-callout:none}
 #cells .empty{background:#8883;box-shadow:inset 0 0 0 1px #8886}
@@ -90,7 +90,7 @@ h1{font-size:25px;font-weight:600;letter-spacing:-.03em;line-height:1.05;margin:
 <style>
 footer{position:sticky;bottom:0;background:var(--bg);z-index:5}
 footer>div{padding-block:8px calc(10px + env(safe-area-inset-bottom))}
-#add{background:#e99dae}#cfg{background:#fef9e3}#txt{background:#c2dd80}#stick{background:#86d3a4}#mix{background:#1d571d}#barA button{color:#143d14}#barA #mix{color:#ffd0e8}@media(prefers-color-scheme:dark){#barA #mix{background:#ffd0e8;color:#143d14}}
+#add{background:#e99dae}#cfg{background:#ffd0e8}#txt{background:#c2dd80}#stick{background:#86d3a4}#mix{background:#1d571d}#barA button{color:#143d14}#barA #mix{color:#ffd0e8}@media(prefers-color-scheme:dark){#barA #mix{background:#ffd0e8;color:#143d14}}
 svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
 #undo{width:46px;padding:0;display:grid;place-items:center}#save{display:flex;align-items:center;gap:7px}#save svg{width:18px;height:18px}
 .tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.tools.five{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.five button{font-size:12.5px;letter-spacing:-.01em}.tools.six{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
@@ -99,7 +99,7 @@ svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:
 .line{display:flex;gap:8px;align-items:center}.line+.line{margin-top:8px}.line button{flex:1 1 auto;padding-inline:6px}.line span{flex:none}
 .line .sq{flex:0 0 52px;font-size:24px}.line label{flex:none;margin-left:6px}
 .file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-dialog{border:0;padding:16px;margin:auto;width:min(94vw,420px);max-height:96dvh;border-radius:24px;background:var(--bg);color:var(--ink)}
+dialog{border:0;padding:16px;margin:auto;width:min(94vw,420px);max-height:96dvh;border-radius:24px;background:var(--pop);color:var(--ink)}
 dialog::backdrop{background:#000b}
 dialog h2{font-size:20px;margin:0 0 10px}dialog p{margin:10px 0;font-size:15px;color:var(--mute)}
 textarea{width:100%;font:400 22px/1.25 "Young Serif",Georgia,serif;color:var(--ink);background:var(--soft);border:0;border-radius:12px;padding:12px;resize:none;margin-bottom:12px}
