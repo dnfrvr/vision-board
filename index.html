@@ -97,7 +97,7 @@ svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:
 .line+.tools{margin-top:8px}
 .line{display:flex;gap:8px;align-items:center}.line+.line{margin-top:8px}.line button{flex:1 1 auto;padding-inline:6px}.line span{flex:none}
 .line .sq{flex:0 0 52px;font-size:24px}.line label{flex:none;margin-left:6px}
-.file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.file{position:fixed;left:50%;bottom:20px;width:44px;height:44px;margin:0;padding:0;opacity:0;pointer-events:none}
 dialog{border:0;padding:16px;margin:auto;width:min(94vw,420px);max-height:96dvh;border-radius:24px;background:var(--pop);color:var(--ink)}
 dialog::backdrop{background:#000b}
 dialog h2{font-size:20px;margin:0 0 10px}dialog p{margin:10px 0;font-size:15px;color:var(--mute)}
@@ -107,7 +107,7 @@ textarea{width:100%;font:400 22px/1.25 "Young Serif",Georgia,serif;color:var(--i
 <footer>
 <p id="off" hidden></p>
 <p id="msg" role="status"></p>
-<div id="barA"><div class="tools five"><button id="mix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22M18 2l4 4-4 4M2 6h1.9c1.5 0 2.9.9 3.6 2.2M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8M18 14l4 4-4 4"/></svg><span>Mélanger</span></button><button id="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM11 9a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg><span>Images</span></button><button id="txt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg><span>Texte</span></button><button id="stick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5ZM15 3v6h6M8 13h.01M16 13h.01M10 16s.8 1 2 1 2-1 2-1"/></svg><span>Sticker</span></button><button id="cfg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/></svg><span>Réglages</span></button></div></div>
+<div id="barA"><div class="tools five"><button id="mix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22M18 2l4 4-4 4M2 6h1.9c1.5 0 2.9.9 3.6 2.2M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8M18 14l4 4-4 4"/></svg><span>Mélanger</span></button><button id="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h6M19 2v6M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5M11 9a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg><span>Images</span></button><button id="txt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg><span>Texte</span></button><button id="stick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5ZM15 3v6h6M8 13h.01M16 13h.01M10 16s.8 1 2 1 2-1 2-1"/></svg><span>Sticker</span></button><button id="cfg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/></svg><span>Réglages</span></button></div></div>
 <div id="barD" hidden>
 <div id="tabs"><div class="sg"><button class="seg" data-t="pFo">Format</button><button class="seg" data-t="pGr">Grille</button><button class="seg" data-t="pBg">Fond</button></div><button id="cfOk" class="hot" aria-label="Fermer les réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div>
 <div class="pan" id="pFo"><div class="hs" id="fmt"></div></div>
@@ -221,6 +221,8 @@ let W=1080;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),photos=new Map();
 // L'arbre : une case {c}, ou une coupe {d:'h'|'v', r:part de a, a, b}
 let S={tree:null,f:'story',w:1080,h:1920,gap:16,pad:0,rad:36,bg:'#ffffff',st:[]},hist=[],sel=-1,swap=false,busy=false,sk=-1,dl=null,outBlob,outUrl,at=-1;
+// Le menu « Photothèque / Appareil photo » d'iOS s'ouvre là où se trouve le champ : on le pose sur le bouton touché
+const ask=(id,el)=>{const b=el.getBoundingClientRect(),f=$(id).style;f.left=b.left+'px';f.top=b.top+'px';f.bottom='auto';f.width=b.width+'px';f.height=b.height+'px';$(id).click()};
 const say=t=>$('msg').textContent=t;
 
 let dbp=null;
@@ -362,7 +364,7 @@ function tap(i){
   if(busy)return;const L=layout();
   if(swap){if(i!==sel){mark();const a=L[sel].n,b=L[i].n;[a.c,b.c]=[b.c,a.c];store();sel=i}swap=false;say('');draw();return}
   if(i===sel)return;
-  if(!L[i].n.c&&sel<0){at=i;$('many').click();return}
+  if(!L[i].n.c&&sel<0){at=i;ask('many',$('cells').children[i]);return}
   sel=i;say('');draw()}
 
 const loadImg=b=>new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(b);im.onload=()=>ok(im);im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('image'))};im.src=u});
@@ -388,13 +390,13 @@ async function addAll(files){
 $('many').onchange=e=>{const f=[...e.target.files];e.target.value='';addAll(f)};
 $('one').onchange=async e=>{const f=e.target.files[0],i=sel;e.target.value='';if(!f||i<0)return;busy=true;say('Chargement…');
   try{const c=await take(f);mark();layout()[i].n.c=c;say('')}catch(x){say('Image illisible, essaie en JPG.')}busy=false;done()};
-$('add').onclick=()=>{if(!busy){at=-1;$('many').click()}};
+$('add').onclick=()=>{if(!busy){at=-1;ask('many',$('add'))}};
 $('undo').onclick=()=>{S=JSON.parse(hist.pop());off();say(rest());done()};
 $('mix').onclick=()=>{mark();{const a=cellsOf(),b=a.filter(Boolean);S.tree=make(b.length?b:a)}say('');done()};
 $('clear').onclick=()=>{mark();layout().forEach(l=>l.n.c=null);S.st=[];off();say('');done()};
 $('bOk').onclick=()=>{off();say(rest());draw()};
 $('bSwap').onclick=()=>{swap=!swap;say('');draw()};
-$('bRep').onclick=()=>{const c=layout()[sel].n.c;c?.t?openT(c,{cell:c}):$('one').click()};
+$('bRep').onclick=()=>{const c=layout()[sel].n.c;c?.t?openT(c,{cell:c}):ask('one',$('bRep'))};
 $('bDel').onclick=()=>{mark();drop(sel);off();say('');done()};
 const size=f=>{const l=layout()[sel];mark();
   const ok=l.p.map(([n,s])=>{const q=s==='a'?n.r:1-n.r,o=q/(1-q)*f,z=o/(1+o);return push([n],[s==='a'?z:1-z])}).some(Boolean);
@@ -517,7 +519,7 @@ const sdraw=()=>{const c=$('sc'),x=c.getContext('2d');x.globalCompositeOperation
 const whole=()=>{const x=E.mask.getContext('2d');x.globalCompositeOperation='source-over';x.fillStyle='#000';x.fillRect(0,0,E.mask.width,E.mask.height)};
 const applyAuto=()=>{const x=E.mask.getContext('2d');x.globalCompositeOperation='copy';x.imageSmoothingQuality='high';x.drawImage(E.auto,0,0,E.mask.width,E.mask.height);x.globalCompositeOperation='source-over'};
 const tog=()=>{$('eDel').setAttribute('aria-pressed',erase);$('eAdd').setAttribute('aria-pressed',!erase);$('eAll').textContent=E?.all&&E.auto?'Détourer':'Tout garder'};
-$('stick').onclick=()=>{if(busy)return;if(S.st.length>=40){say('Maximum 40 stickers.');return}$('sfile').click()};
+$('stick').onclick=()=>{if(busy)return;if(S.st.length>=40){say('Maximum 40 stickers.');return}ask('sfile',$('stick'))};
 $('sfile').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;let im;
   try{im=await loadImg(f)}catch(x){say('Image illisible, essaie en JPG ou PNG.');return}
