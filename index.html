@@ -126,8 +126,8 @@ textarea{width:100%;font:400 22px/1.25 "Young Serif",Georgia,serif;color:var(--i
 <input class="file" id="one" type="file" accept="image/*" tabindex="-1" aria-label="Image de remplacement">
 <style>
 #dT{display:grid;gap:12px}#dT:not([open]){display:none}
-#tx{margin:0;height:124px;padding:16px;text-align:center;font-size:30px;line-height:1.2;border-radius:16px;caret-color:currentColor}
-#tx.none{background:repeating-conic-gradient(#e6e0cf 0 25%,#fff 0 50%) 0 0/20px 20px}
+#tb{min-height:72px;overflow:auto;display:grid;align-items:center;border-radius:22px;box-shadow:inset 0 0 0 1px #1d571d33;cursor:text}#tb.none{background:repeating-conic-gradient(#e6e0cf 0 25%,#fff 0 50%) 0 0/20px 20px}
+#tx{margin:0;height:auto;padding:12px 16px;text-align:center;background:none!important;border-radius:0;overflow:hidden;caret-color:currentColor;outline:none}#tx::placeholder{color:inherit;opacity:.5}
 .hs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:4px 16px}.hs::-webkit-scrollbar{display:none}.hs>*{flex:none}
 #tf button{font-size:19px;padding:0 14px;min-height:44px}
 .cl{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center}#dT .cl .hs{flex-wrap:nowrap;margin-left:0;padding-left:6px;padding-block:6px;gap:9px}#tx{box-shadow:inset 0 0 0 1.5px #1d571d33}
@@ -135,12 +135,12 @@ textarea{width:100%;font:400 22px/1.25 "Young Serif",Georgia,serif;color:var(--i
 #tm{display:grid;grid-template-columns:1fr 1fr;gap:8px}#tm button{display:flex;align-items:center;justify-content:center;gap:8px}
 #dT .line{margin:0}
 </style>
-<dialog id="dT" aria-label="Texte"><textarea id="tx" maxlength="120" aria-label="Texte"></textarea>
-<div id="tm"><button class="seg" data-m="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM11 9a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg><span>Image</span></button><button class="seg" data-m="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5ZM15 3v6h6M8 13h.01M16 13h.01M10 16s.8 1 2 1 2-1 2-1"/></svg><span>Sticker</span></button></div>
+<dialog id="dT" aria-label="Texte"><div id="th"><button id="tNo" aria-label="Annuler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button><div id="tm"><button class="seg" data-m="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM11 9a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg><span>Image</span></button><button class="seg" data-m="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5ZM15 3v6h6M8 13h.01M16 13h.01M10 16s.8 1 2 1 2-1 2-1"/></svg><span>Sticker</span></button></div><button id="tOk" class="hot" aria-label="Valider"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div>
+<div id="tb"><textarea id="tx" rows="1" maxlength="120" placeholder="Écris ici" aria-label="Texte"></textarea></div>
 <div class="hs" id="tf" aria-label="Police"></div>
 <div class="cl"><span>Texte</span><div class="sw hs" id="tcf"></div></div>
 <div class="cl"><span>Fond</span><div class="sw hs" id="tcb"></div></div>
-<div class="line"><button id="tNo">Annuler</button><button id="tOk" class="hot">Valider</button></div></dialog>
+</dialog>
 <input class="file" id="sfile" type="file" accept="image/*" tabindex="-1" aria-label="Image du sticker">
 <style>
 #sc{display:block;max-width:100%;max-height:46dvh;margin:auto;touch-action:none;cursor:crosshair;border-radius:8px;background:repeating-conic-gradient(#bbb 0 25%,#eee 0 50%) 0 0/20px 20px}
@@ -208,7 +208,10 @@ dialog{position:fixed;inset:auto var(--in) calc(var(--in) + var(--kb,0px)) var(-
 dialog[open]{transform:none}@starting-style{dialog[open]{transform:translateY(calc(100% + 30px))}}
 dialog::backdrop{background:#0000;transition:background-color .42s,overlay .42s allow-discrete,display .42s allow-discrete}dialog[open]::backdrop{background:#0003}@starting-style{dialog[open]::backdrop{background:#0000}}
 .hnd{height:26px;margin:0 -16px;display:grid;place-items:center;touch-action:none;cursor:grab}.hnd::after{content:"";width:38px;height:5px;border-radius:9px;background:light-dark(#1d571d40,#ffffff52)}
-dialog .hnd{margin-bottom:-12px!important}#tx{border-radius:24px}#sc,#out{border-radius:18px}#out{max-height:60dvh}
+dialog .hnd{margin-bottom:-12px!important}
+/* Texte : panneau ancré en haut. Quand le clavier s'ouvre, seule la zone de texte rétrécit */
+#dT{top:calc(var(--vt,0px) + env(safe-area-inset-top) + 10px);height:auto;max-height:none;grid-template-rows:26px 44px minmax(72px,1fr) auto auto auto;transition:transform .42s cubic-bezier(.32,.72,0,1),bottom .25s ease-out,overlay .42s allow-discrete,display .42s allow-discrete}
+#th{display:grid;grid-template-columns:var(--h) minmax(0,1fr) var(--h);gap:8px}#th>button{width:var(--h);height:var(--h);padding:0;display:grid;place-items:center}#sc,#out{border-radius:18px}#out{max-height:60dvh}
 @media (prefers-reduced-motion:reduce){footer>div,dialog,button{animation:none!important;transition:none!important}}
 </style>
 <script>
@@ -422,14 +425,15 @@ $('zone').onclick=()=>{$('zones').hidden=!$('zones').hidden;draw()};
 // Texte : {t, bg (null = sans fond), fg, ft} dans une case, ou dans un sticker
 const TC=[['#1d571d','Vert'],['#ffd0e8','Dragée'],['#d56989','Framboise'],['#e99dae','Rose'],['#c2dd80','Tilleul'],['#86d3a4','Menthe'],['#fef9e3','Crème'],['#ffffff','Blanc'],['#111111','Noir']];
 let T={bg:'#1d571d',fg:'#ffd0e8',ft:'Brico',m:0},edit=null; // edit : {cell} ou {stk}
-const tshow=()=>{const x=$('tx');x.style.font=font(T,30);x.style.lineHeight='1.2';x.style.color=T.fg;x.style.background=T.bg||'';x.className=T.bg?'':'none';
+const grown=()=>{const x=$('tx');x.style.height='auto';x.style.height=x.scrollHeight+'px'};$('tx').addEventListener('input',grown);$('tb').onclick=()=>$('tx').focus();
+const tshow=()=>{const x=$('tx');x.style.font=font(T,36);x.style.lineHeight='1.2';x.style.color=T.fg;$('tb').style.background=T.bg||'';$('tb').className=T.bg?'':'none';grown();
   for(const[id,k]of[['tcf','fg'],['tcb','bg']]){for(const b of $(id).children)if(b.tagName==='BUTTON')b.setAttribute('aria-pressed',(b.dataset.c||null)===T[k]);$(id).querySelector('input').value=T[k]||'#ffffff'}
   for(const b of $('tf').children)b.setAttribute('aria-pressed',b.dataset.f===T.ft);for(const b of $('tm').children)b.setAttribute('aria-pressed',+b.dataset.m===T.m)};
 FONTS.forEach(f=>{const b=document.createElement('button');b.className='seg';b.dataset.f=f[1];b.textContent=f[0];b.style.font=font({ft:f[1]},19);b.onclick=()=>{T.ft=f[1];tshow()};$('tf').append(b)});
 for(const[id,k]of[['tcf','fg'],['tcb','bg']]){const add=(c,n)=>{const b=document.createElement('button');if(c){b.style.background=c;b.dataset.c=c}else b.className='nobg';b.setAttribute('aria-label',n);b.onclick=()=>{T[k]=c;tshow()};$(id).append(b)};
   if(k==='bg')add(null,'Sans fond');TC.forEach(c=>add(...c));const i=document.createElement('input');i.type='color';i.id=id+'x';i.setAttribute('aria-label','Autre couleur');i.oninput=()=>{T[k]=i.value;tshow()};$(id).append(i)}
 for(const b of $('tm').children)b.onclick=()=>{T.m=+b.dataset.m;tshow()};
-const openT=(c,e)=>{edit=e||null;$('tx').value=c?c.t:'';if(c)T={bg:c.bg||null,fg:inkOf(c),ft:c.ft||'Young Serif',m:e.stk?1:0};tshow();$('dT').showModal();for(const i of['tf','tcf','tcb'])$(i).querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'});c?$('tOk').focus():$('tx').focus()};
+const openT=(c,e)=>{edit=e||null;$('tx').value=c?c.t:'';if(c)T={bg:c.bg||null,fg:inkOf(c),ft:c.ft||'Young Serif',m:e.stk?1:0};tshow();$('dT').showModal();grown();for(const i of['tf','tcf','tcb'])$(i).querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'});$('tNo').blur()};
 $('txt').onclick=()=>{if(!busy)openT(null)};
 $('kE').onclick=()=>openT(S.st[sk],{stk:S.st[sk]});
 $('tNo').onclick=()=>$('dT').close();
@@ -557,7 +561,7 @@ for(const d of document.querySelectorAll('dialog')){
   h.onpointermove=e=>{if(y!==null)d.style.transform=`translateY(${Math.max(0,e.clientY-y)}px)`};
   h.onpointerup=h.onpointercancel=e=>{if(y===null)return;const far=e.clientY-y>70&&e.type==='pointerup';y=null;d.style.transition='';d.offsetWidth;d.style.transform='';if(far)d.close()}}
 $('dOut').addEventListener('click',e=>{if(e.target===$('dOut'))$('dOut').close()});
-const vv=window.visualViewport,fit=()=>{const r=document.documentElement.style;r.setProperty('--kb',Math.max(0,innerHeight-vv.height-vv.offsetTop)+'px');r.setProperty('--vh',vv.height+'px')};
+const vv=window.visualViewport,fit=()=>{const r=document.documentElement.style;r.setProperty('--kb',Math.max(0,innerHeight-vv.height-vv.offsetTop)+'px');r.setProperty('--vh',vv.height+'px');r.setProperty('--vt',vv.offsetTop+'px')};
 if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);fit()}
 const level=e=>e.style.setProperty('--v',(e.value-e.min)/(e.max-e.min)*100+'%');
 addEventListener('input',e=>{if(e.target.type==='range')level(e.target)},true);level($('eSz'));
